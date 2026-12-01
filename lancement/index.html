@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Décompte du lancement officiel de la plateforme du Pèlerinage de la Nativité – Sèmè 2026.">
+<link rel="icon" type="image/png" href="/logo.png">
+<title>Lancement officiel – Plateforme Sèmè 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1c3a8e;--blue:#2780c6;--sky:#a8dcec;--sand:#f3dca8;--gold:#f0b429;--soft:#c9dcf7}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:"Outfit",system-ui,sans-serif;color:#fff;
+    background:#16307a;
+    background:radial-gradient(ellipse at 50% 0%,#2b55bd 0%,#1c3a8e 45%,#0f2156 100%)}
+  body.idle{cursor:none}
+  canvas#fx{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2vh 3vw}
+  .logobox{background:#fff;border-radius:3vh;padding:1.2vh 2.4vh;box-shadow:0 1.2vh 4vh rgba(0,0,0,.3)}
+  .logo{height:22vh;height:min(22vh,26vw);width:auto;display:block}
+  .kicker{margin-top:2.2vh;font-size:3vh;font-size:min(3vh,2.4vw);font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--sand)}
+  h1{font-weight:800;line-height:1.08;font-size:6.6vh;font-size:min(6.6vh,4.6vw);margin:.8vh 0 1.2vh}
+  .when{display:inline-block;font-size:3vh;font-size:min(3vh,2.4vw);font-weight:600;color:var(--navy);background:var(--sand);border-radius:999px;padding:.3em 1.1em}
+  #countdown{width:100%}
+  .grid{display:flex;justify-content:center;margin:3vh 0 2vh}
+  .unit{flex:1 1 0;max-width:27vw;margin:0 1vw;padding:1.4vh 0 1.8vh;border-radius:2.6vh;background:rgba(255,255,255,.1);border:3px solid rgba(243,220,168,.5)}
+  .num{font-weight:800;line-height:1;font-size:30vh;font-size:min(30vh,17vw);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff}
+  .lbl{margin-top:.4vh;font-size:3.2vh;font-size:min(3.2vh,2.3vw);font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--sand)}
+  .msg{font-size:3.2vh;font-size:min(3.2vh,2.4vw);font-weight:300;color:var(--soft);min-height:1.3em}
+  body.final .unit{border-color:var(--gold);background:rgba(240,180,41,.16)}
+  body.final .num{color:var(--gold)}
+  /* Launched */
+  #live{display:none}
+  body.live #countdown,body.live .when{display:none}
+  body.live #live{display:block}
+  body.live .logo{height:30vh;height:min(30vh,34vw)}
+  .boom{font-weight:800;line-height:1;font-size:19vh;font-size:min(19vh,11.5vw);color:var(--gold);margin:3vh 0 2vh;text-shadow:0 .6vh 0 rgba(0,0,0,.25)}
+  .sub{font-size:4.4vh;font-size:min(4.4vh,3vw);font-weight:400;color:#fff}
+  .url{display:none;margin-top:3vh;font-size:4.4vh;font-size:min(4.4vh,3.2vw);font-weight:800;color:var(--navy);background:#fff;border-radius:999px;padding:.3em 1.2em}
+  .url.on{display:inline-block}
+  @media (orientation:portrait){.logo{height:auto;width:46vw}.unit{max-width:30vw}.num{font-size:22vw}.lbl{font-size:3.4vw}h1{font-size:6.4vw}.boom{font-size:15vw}}
+  .ctrl{position:fixed;right:18px;bottom:18px;z-index:3;transition:opacity .4s}
+  body.idle .ctrl{opacity:0;pointer-events:none}
+  .ctrl button{font:600 15px "Outfit",sans-serif;color:var(--navy);background:rgba(255,255,255,.9);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main>
+  <div class="logobox"><img class="logo" alt="Sèmè 26 – Pèlerinage de la Nativité" src="/logo.png"></div>
+  <div class="kicker">Lancement officiel</div>
+  <h1>Plateforme officielle du Pèlerinage de Sèmè 2026</h1>
+  <div class="when" id="when">Aujourd'hui à 13 h 00</div>
+
+  <div id="countdown">
+    <div class="grid">
+      <div class="unit"><div class="num" id="h">--</div><div class="lbl">Heures</div></div>
+      <div class="unit"><div class="num" id="m">--</div><div class="lbl">Minutes</div></div>
+      <div class="unit"><div class="num" id="s">--</div><div class="lbl">Secondes</div></div>
+    </div>
+    <div class="msg" id="msg">Le lancement approche.</div>
+  </div>
+
+  <div id="live">
+    <div class="boom">C'est lancé !</div>
+    <div class="sub">La plateforme officielle du Pèlerinage de la Nativité est en ligne.</div>
+    <div class="url" id="url"></div>
+  </div>
+</main>
+
+<div class="ctrl"><button id="btnFull" type="button">Plein écran</button></div>
+
+<script>
+(function(){
+  // ====== À régler ======
+  // Lancement : 1er décembre 2026 à 13 h 00, heure du Bénin (UTC+1) = 12 h 00 UTC
+  var TARGET = Date.UTC(2026, 11, 1, 12, 0, 0);
+  // Adresse de la plateforme, affichée après le lancement (laisser vide pour ne rien afficher)
+  var PLATFORM_URL = "";
+  // ======================
+
+  // Répétition : ajouter ?demo=20 à l'adresse pour simuler un lancement dans 20 secondes
+  var demo = /[?&]demo=(\d+)/.exec(location.search);
+  if(demo){ TARGET = Date.now() + parseInt(demo[1],10)*1000; }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var pad = function(n){ return n < 10 ? "0"+n : ""+n; };
+  var launched = false;
+
+  // Libellé de date : « Aujourd'hui » seulement le jour même (heure du Bénin)
+  (function(){
+    var OFF = 3600000, t = new Date(TARGET + OFF), n = new Date(Date.now() + OFF);
+    var same = t.getUTCFullYear()===n.getUTCFullYear() && t.getUTCMonth()===n.getUTCMonth() && t.getUTCDate()===n.getUTCDate();
+    var mois = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+    var d = t.getUTCDate();
+    var hm = t.getUTCHours() + " h " + pad(t.getUTCMinutes());
+    $("when").textContent = (same ? "Aujourd'hui" : "Le " + (d===1 ? "1er" : d) + " " + mois[t.getUTCMonth()] + " " + t.getUTCFullYear()) + " à " + hm;
+  })();
+
+  if(PLATFORM_URL){
+    $("url").textContent = PLATFORM_URL.replace(/^https?:\/\//,"").replace(/\/$/,"");
+    $("url").className = "url on";
+  }
+
+  function render(){
+    var diff = TARGET - Date.now();
+    if(diff <= 0){
+      if(!launched){ launched = true; document.body.className += " live"; startConfetti(); }
+      return;
+    }
+    var h = Math.floor(diff / 3600000),
+        m = Math.floor(diff % 3600000 / 60000),
+        s = Math.floor(diff % 60000 / 1000);
+    $("h").textContent = pad(h); $("m").textContent = pad(m); $("s").textContent = pad(s);
+    var isFinal = diff <= 60000;
+    if(isFinal && document.body.className.indexOf("final") < 0) document.body.className += " final";
+    $("msg").textContent = isFinal ? "Dernière minute !" : (diff <= 600000 ? "Plus que quelques minutes." : "Le lancement approche.");
+  }
+  render();
+  setInterval(render, 200);
+
+  // ---------- Confettis ----------
+  var c = $("fx"), ctx = c.getContext("2d"), parts = [], running = false, bursts = 0;
+  var COLORS = ["#f0b429","#ffffff","#2780c6","#a8dcec","#f3dca8","#e2483d","#3fae49"];
+  function size(){ c.width = window.innerWidth; c.height = window.innerHeight; }
+  window.addEventListener("resize", size); size();
+  function burst(n){
+    for(var i=0;i<n;i++){
+      parts.push({
+        x: Math.random()*c.width, y: -20 - Math.random()*c.height*0.5,
+        w: 8 + Math.random()*c.width/140, h: 5 + Math.random()*c.width/220,
+        vx: (Math.random()-0.5)*4, vy: 2 + Math.random()*5,
+        r: Math.random()*6.28, vr: (Math.random()-0.5)*0.3,
+        col: COLORS[Math.floor(Math.random()*COLORS.length)]
+      });
+    }
+  }
+  function frame(){
+    ctx.clearRect(0,0,c.width,c.height);
+    var alive = [];
+    for(var i=0;i<parts.length;i++){
+      var p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vy += 0.03;
+      if(p.y < c.height + 30){
+        alive.push(p);
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.col; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+      }
+    }
+    parts = alive;
+    if(running) (window.requestAnimationFrame || function(f){ setTimeout(f,33); })(frame);
+  }
+  function startConfetti(){
+    if(running) return;
+    running = true; burst(220); frame();
+    // nouvelles salves pendant 5 minutes, puis pluie légère en continu
+    setInterval(function(){ bursts++; burst(bursts < 100 ? 70 : 12); }, 3000);
+  }
+
+  // ---------- Plein écran + écran allumé ----------
+  $("btnFull").addEventListener("click", function(){
+    try{ if("wakeLock" in navigator) navigator.wakeLock.request("screen").catch(function(){}); }catch(e){}
+    try{
+      var el = document.documentElement;
+      if(!document.fullscreenElement){
+        var p = (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
+        if(p && p.catch) p.catch(function(){});
+      } else if(document.exitFullscreen){ document.exitFullscreen(); }
+    }catch(e){}
+  });
+  var idleT;
+  function wake(){
+    document.body.className = document.body.className.replace(/\s*idle/g,"");
+    clearTimeout(idleT);
+    idleT = setTimeout(function(){ document.body.className += " idle"; }, 4000);
+  }
+  var evs = ["mousemove","keydown","touchstart","click"];
+  for(var i=0;i<evs.length;i++) document.addEventListener(evs[i], wake);
+  wake();
+})();
+</script>
+</body>
+</html>

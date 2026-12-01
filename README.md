@@ -41,3 +41,10 @@ python3 -m http.server 8000
 ## Sur la télé
 
 Ouvrir l'adresse Vercel dans le navigateur de la télé (ou d'un boîtier Android TV / mini-PC), cliquer sur **Plein écran**, et vérifier que l'horloge de l'appareil est synchronisée automatiquement.
+
+## Second écran : lancement de la plateforme
+
+`lancement/index.html`, servi à l'adresse `/lancement`, affiche le décompte du lancement officiel de la plateforme (1er décembre 2026 à 13 h 00, heure du Bénin), puis « C'est lancé ! » avec des confettis.
+
+- La date et l'adresse de la plateforme se règlent en haut du script (`TARGET`, `PLATFORM_URL`).
+- Répétition : `/lancement?demo=20` simule un lancement dans 20 secondes.
